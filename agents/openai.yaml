@@ -1,0 +1,4 @@
+interface:
+  display_name: "百度网盘随存随取"
+  short_description: "保存生成结果，在百度网盘应用目录内查找、读取和下载文件"
+  default_prompt: "使用 $baidu-pan-helper 帮我查看百度网盘应用专属目录中的文件。"
