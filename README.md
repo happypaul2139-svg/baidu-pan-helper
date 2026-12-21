@@ -16,7 +16,13 @@
 
 ## 直接告诉你的 Agent
 
-> 帮我安装 https://github.com/happypaul2139-svg/baidu-pan-helper 这个技能。先查看 SKILL.md 和脚本，在当前工具的本地技能目录安装，保留整个目录结构。不要覆盖已有配置。装好后只跑离线测试，不要登录或上传文件。
+> 帮我安装 https://github.com/happypaul2139-svg/baidu-pan-helper 这个技能。
+
+安装时由助手读取 SKILL.md，运行 scripts/setup_local.py prepare 检查本机环境。使用 Python 标准库和原生系统凭据库，无需安装第三方 Python 包。弹窗需要 Tk，Linux 持久化需要 Secret Service 和 /usr/bin/secret-tool。
+
+> 我已创建个人应用，请帮我连接百度网盘，直接打开本机配置窗口。
+
+<details><summary>手动安装备选方案</summary>
 
 如果用 Codex，可以在终端安装到个人技能目录：
 
@@ -25,6 +31,8 @@ git clone https://github.com/happypaul2139-svg/baidu-pan-helper.git "$HOME/.agen
 ```
 
 Claude Code 将目标改为 `$HOME/.claude/skills/baidu-pan-helper`。WorkBuddy 先克隆到本地普通目录，再使用客户端提供的本地技能导入入口。若所在版本仅支持文件上传，请让具备本机执行能力的助手直接按本地 SKILL.md 运行。没有网络、安装权限或本地脚本执行能力的 Agent 无法直接安装使用。
+
+</details>
 
 ## 首次使用
 

@@ -156,5 +156,5 @@ if __name__=='__main__':
     try:main()
     except Stop as e:sys.exit(str(e))
     except KeyboardInterrupt:sys.exit('操作已中止，请核对网盘。')
-    except ImportError:sys.exit('请安装 keyring 或使用 --once。')
+    except ImportError:sys.exit('本机组件不可用，请检查安装是否完整。')
     except Exception as e:sys.exit('操作未确认完成（'+type(e).__name__+'）。请检查网络、端口、授权和目标目录。')

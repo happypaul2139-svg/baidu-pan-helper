@@ -4,21 +4,17 @@
 
 ## 1. 安装技能
 
-- WorkBuddy 桌面端：专家·技能·连接器 → 技能 → 添加技能 → 上传技能。先用 git clone https://github.com/happypaul2139-svg/baidu-pan-helper.git 克隆仓库。如支持本地目录，选包含 SKILL.md 的那一层。若只接受压缩包，可让有本机脚本能力的助手直接按本地 SKILL.md 运行。启用后新开会话。[官方说明](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Skills-Market)
-- Codex：将 baidu-pan-helper 目录放入 ~/.agents/skills/ 或项目 .agents/skills/，打开新会话，输入“$baidu-pan-helper 先离线测试”。[官方说明](https://developers.openai.com/codex/skills/)
-- Claude Code：放入 ~/.claude/skills/ 或项目 .claude/skills/，输入“/baidu-pan-helper 帮我检查配置”。[官方说明](https://code.claude.com/docs/en/skills)
-- 核对路径为 baidu-pan-helper/SKILL.md。网页版、远程容器和只有聊天能力的产品可能无法访问本机文件及回调端口。使用其他助手时可手动指定 SKILL.md。
+在支持本机执行的桌面助手中说：
+
+> 请安装 https://github.com/happypaul2139-svg/baidu-pan-helper 到当前工具的技能目录，检查脚本并检查本机运行环境。保留已有配置，不要登录或上传文件。
+
+安装后如果当前对话没有识别新技能，请新开会话。仅有聊天功能的工具无法启动本机窗口。
 
 ## 2. 无账号试用
 
-在终端进入包含 SKILL.md 的目录，使用 Python 3.9+，建议 3.11 以上。Windows 的 python3 可换成 py -3。可请助手先定位技能路径和生成命令。
+> 帮我离线预览把技能说明保存到“课程/笔记”的结果，不要登录或上传。
 
-```sh
-python3 scripts/save.py check
-python3 scripts/save.py plan SKILL.md --app 我的应用 --folder 课程/笔记
-```
-
-应显示 preview 和 /apps/我的应用/课程/笔记/SKILL.md。此过程不联网、不创建目录、不上传。源码仓库还可以运行 python3 tests/test_save.py 进行模拟测试。
+助手应显示目标路径，不创建网盘目录。已有个人应用的用户可以直接看第 4 节。
 
 ## 3. 开通开发者能力，找到 AK 与 SK
 
@@ -38,33 +34,17 @@ http://127.0.0.1:8787/oauth/callback
 
 ## 4. 本机窗口配置与授权
 
-以下命令从技能目录运行。安装 keyring 需要联网访问 Python 包仓库。仅使用自己控制的电脑，严禁把密钥放进聊天、命令参数、Git、截图或调试日志。
+告诉助手 **“帮我连接百度网盘，直接打开本机配置窗口。”** 助手直接使用带 Tk 的 Python 3.9+ 和系统原生凭据库，无需第三方 Python 包。Linux 需已有 /usr/bin/secret-tool 和 Secret Service。若系统提示执行许可，核对后再允许。已有授权会直接复用，切换账号请明确说“重新配置百度网盘”。
 
-macOS / Linux：
+在本机弹窗输入应用名称、AK 和 SK，点击「继续授权」。两项密钥均遮挡显示。不要把密钥发到聊天中。浏览器弹出百度授权页后，确认当前登录的是你想保存文件的账号。选指定目录，只选应用专属目录，不需要勾选相册或整盘。若不接受所列权限请取消。百度可能在授权时创建应用专属文件夹。
 
-```sh
-python3 -m venv "$HOME/.pan-save-env"
-"$HOME/.pan-save-env/bin/python" -m pip install -r scripts/requirements.txt
-"$HOME/.pan-save-env/bin/python" scripts/save.py login
-```
-
-Windows PowerShell：
-
-```powershell
-py -3 -m venv "$HOME\.pan-save-env"
-& "$HOME\.pan-save-env\Scripts\python.exe" -m pip install -r scripts/requirements.txt
-& "$HOME\.pan-save-env\Scripts\python.exe" scripts/save.py login
-```
-
-在本机弹窗输入应用名称、AK 和 SK，点击「继续授权」。两项密钥均遮挡显示。可让助手直接运行上面的 login 命令，自己填写窗口。没有 Tk 或弹窗不可用时，在本人交互式终端给 login 加上 `--app "我的作品收纳"`，替换成真实应用名，再按提示隐藏输入 AK、SK。浏览器弹出百度授权页后，确认当前登录的是你想保存文件的账号。选指定目录，只选应用专属目录，不需要勾选相册或整盘。若不接受所列权限请取消。百度可能在授权时创建应用专属文件夹。
-
-浏览器没打开时，在登录命令等待期间访问 http://127.0.0.1:8787/start 。15 分钟内完成，回到终端确认成功。后续命令用上文同一套虚拟环境里的 Python。用 status 查剩余时间，状态仅根据本机记录，不代表平台未撤销权限。
+浏览器没打开时，在登录命令等待期间访问 http://127.0.0.1:8787/start 。15 分钟内完成，回到聊天查看结果。可让助手查询剩余时间，状态仅根据本机记录，不代表平台未撤销权限。
 
 每位用户使用自己的应用，无须部署服务器。登录成功后，应用名、AK、SK、访问令牌、刷新令牌和到期时间保存在 macOS 钥匙串、Windows 凭据管理器或 Linux Secret Service。每个系统用户一份活动记录，重新登录会替换旧记录。系统凭据库不可用时不会回退到明文文件。请仅在信任的本机环境运行，有权限访问凭据库的本地程序仍可能读取这些信息。
 
 读写时如距过期不足 5 分钟或已过期，将通过 HTTPS 直接向百度续期，无需后台常驻。单次刷新凭证不重放，断网、撤销授权或保存失败可能需要重新 login。旧版记录可用到过期，重新登录一次即可启用自动续期。状态查询及预览不会续期。程序短暂占用 127.0.0.1 的 8788 端口防止并发更新，不在该端口监听请求。
 
-没有凭据库时可在个人终端用下方 --once 方式，不需要 keyring。一次授权只用于本次操作，退出不存储令牌。
+没有凭据库时可在个人终端用下方 --once 方式。一次授权只用于本次操作，退出不存储令牌。
 
 ```sh
 python3 scripts/save.py send "笔记.pdf" --folder "课程/英语" --app "我的作品收纳" --once
@@ -72,7 +52,7 @@ python3 scripts/save.py send "笔记.pdf" --folder "课程/英语" --app "我的
 
 ## 5. 日常使用
 
-告诉助手“把刚才生成的封面存到百度网盘的 公众号/封面 下”。也可在终端直接执行，以下 python 指刚安装依赖的解释器。
+告诉助手“把刚才生成的封面存到百度网盘的 公众号/封面 下”。也可在终端直接执行，以下 python 指带 Tk 的本机解释器。
 
 ```sh
 python scripts/save.py status
@@ -85,7 +65,7 @@ python scripts/save.py send "讲义.pdf" --name "第二讲.pdf"
 
 ## 6. 查找、阅读和下载
 
-在应用目录内操作。登录时只选应用专属目录。升级前仅开了写权限时，先到开放平台检查列表、文件信息及下载权限，再重新登录。旧版 .pan-save-env 和系统凭据库标识保留，升级后请停用老版本避免重复触发。
+在应用目录内操作。登录时只选应用专属目录。升级前仅开了写权限时，先到开放平台检查列表、文件信息及下载权限，再重新登录。沿用系统凭据库标识，若未识别旧记录请重新配置，升级后请停用老版本避免重复触发。
 
 ```sh
 python scripts/save.py list
@@ -108,3 +88,21 @@ python scripts/save.py get "课程/英语/第二讲.pdf" --out "./第二讲.pdf"
 - 同名文件：默认报错，改用 --name。目录名被普通文件占用或无权检查时停止。多层目录逐级创建，若中途失败，已经建好的空目录可能保留。
 - 容量不足、权限错误、限流：核实账户配额、应用权限及目标范围。分片网络异常最多重试两次，不支持关机后续传。结果未确认时先到网盘核对，禁止自动重复提交。
 - 退出：运行 python scripts/save.py logout 清除本地应用密钥和令牌。在百度账号的授权管理中另行解除授权。若密钥泄漏，请及时撤销令牌并在开放平台更换密钥。卸载技能不会删除上传的文件。
+
+## 附录 · 仅在自动配置不可用时手动执行
+
+以下命令从技能目录运行。仅使用自己控制的电脑，严禁把密钥放进聊天、命令参数、Git、截图或调试日志。
+
+macOS / Linux：
+
+```sh
+python3 scripts/setup_local.py connect
+```
+
+Windows PowerShell：
+
+```powershell
+py -3 scripts/setup_local.py connect
+```
+
+没有 Tk 或弹窗不可用时，在本人交互式终端给 login 加上 `--app "我的作品收纳"`，替换成真实应用名，再按提示隐藏输入 AK、SK。

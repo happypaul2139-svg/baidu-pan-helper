@@ -47,11 +47,11 @@ def api(path,**params):
         raise Stop('百度返回 '+code+'，检查目录权限、应用设置或重新登录。')
     return obj
 def vault():
-    import keyring
-    backend=keyring.get_keyring()
-    if type(backend).__module__ not in ('keyring.backends.macOS','keyring.backends.Windows','keyring.backends.SecretService'):
-        raise Stop('未识别到支持的系统凭据库。可用 --once 在个人终端单次授权。')
-    return backend
+    from native_store import Store
+    try:
+        return Store()
+    except OSError:
+        raise Stop('系统凭据库不可用，可在私人终端使用 --once。') from None
 def terminal_keys():
     if not sys.stdin.isatty():
         raise Stop('请在本人电脑的交互式终端运行此命令，不要把密钥发给助手。')
