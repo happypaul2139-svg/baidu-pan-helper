@@ -117,7 +117,7 @@ def main():
     cli=argparse.ArgumentParser(description='百度网盘随存随取 · 应用内读写，同名停止')
     sub=cli.add_subparsers(dest='action',required=True)
     for op in ['check','logout','status']:sub.add_parser(op)
-    sub.add_parser('login').add_argument('--app',required=True)
+    sub.add_parser('login').add_argument('--app',help='在私人终端隐藏输入密钥，省略则弹出本机配置窗口')
     for op in ('plan','send'):
         p=sub.add_parser(op);p.add_argument('file',type=Path);p.add_argument('--folder',default='',help='应用下相对路径，例如 旅行/云南');p.add_argument('--name');p.add_argument('--app')
         if op=='send':p.add_argument('--once',action='store_true')
@@ -126,21 +126,28 @@ def main():
     if args.action in ('list','find','get','read'):return retrieve.run(args,component,parts)
     if args.action=='check':
         print('Python',sys.version.split()[0])
+        try:
+            import tkinter
+            print('已安装 Tk 模块，弹窗需要本机桌面。')
+        except ImportError:print('缺少 Tk，可用 login --app 在私人终端配置。')
         try:oauth.vault();print('检测到系统凭据库后端。')
         except Exception:print('未检测到支持的凭据库，可在个人终端使用 --once。')
         return
-    if args.action=='login':return oauth.session('login',component(args.app))
+    if args.action=='login':return oauth.session('login',component(args.app) if args.app is not None else None,component)
     if args.action=='logout':return oauth.session('logout')
     if args.action=='status':
-        info=oauth.session('get')
-        print('本地授权记录有效期剩余约 %d 分钟，目标 /apps/%s'%(int((info['expires']-time.time())/60),component(info['app'])));return
+        info=oauth.session('status')
+        remaining=max(0,int((info['expires']-time.time())/60))
+        mode='使用时自动续期' if info['renewable'] else '无刷新凭证，请重新配置以启用续期'
+        print('本地记录剩余约 %d 分钟，目标 /apps/%s，%s'%(remaining,component(info['app']),mode))
+        return
     name=component(args.name or args.file.name);size=file_info(args.file)
     if args.action=='plan':
-        folder=args.app or oauth.session('get')['app']
+        folder=args.app or oauth.session('status')['app']
         print(json.dumps(dict(status='preview',path=target(folder,name,args.folder),bytes=size,parts=(size+BLOCK-1)//BLOCK),ensure_ascii=False));return
     if args.once:
         if not args.app:raise Stop('--once 需要 --app 应用名称。')
-        target(args.app,name,args.folder);info=dict(oauth.login(),app=args.app)
+        target(args.app,name,args.folder);info=dict(oauth.login(args.app),app=args.app)
     else:
         info=oauth.session('get')
         if args.app and info['app']!=args.app:raise Stop('当前应用与指定目标不一致。')

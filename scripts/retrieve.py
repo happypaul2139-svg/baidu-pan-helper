@@ -108,7 +108,7 @@ def run(args,component,parts):
         if not rel:raise Stop('请提供相对文件路径。')
     if args.once:
         if not args.app:raise Stop('请提供 --app。')
-        info=dict(oauth.login(),app=args.app)
+        info=dict(oauth.login(args.app),app=args.app)
     else:info=oauth.session('get')
     if args.app and args.app!=info['app']:raise Stop('当前授权应用不匹配。')
     root='/apps/'+component(info['app']);path='/'.join([root,*rel])
